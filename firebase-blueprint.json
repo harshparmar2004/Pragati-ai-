@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "CitizenSubmission": {
+      "title": "Citizen Submission",
+      "description": "An issue submitted by a citizen.",
+      "type": "object",
+      "properties": {
+        "language": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "issue": { "type": "string" },
+        "category": { "type": "string" },
+        "urgency": { "type": "string" },
+        "severity": { "type": "string" },
+        "location": { "type": "string" },
+        "summary": { "type": "string" },
+        "confidence": { "type": "number" },
+        "status": { "type": "string" },
+        "timestamp": { "type": "string" }
+      }
+    },
+    "IssueCluster": {
+      "title": "Issue Cluster",
+      "description": "A grouping of similar issues.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "submissionsCount": { "type": "number" },
+        "urgencyScore": { "type": "number" },
+        "location": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "ProjectRecommendation": {
+      "title": "Project Recommendation",
+      "description": "An AI-generated recommendation for a development project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "priorityScore": { "type": "number" },
+        "reason": { "type": "string" },
+        "confidence": { "type": "number" },
+        "expectedBeneficiaries": { "type": "number" },
+        "estimatedCost": { "type": "number" },
+        "status": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "submissions": {
+      "schema": { "$ref": "#/entities/CitizenSubmission" },
+      "description": "Stores citizen submissions."
+    },
+    "clusters": {
+      "schema": { "$ref": "#/entities/IssueCluster" },
+      "description": "Stores issue clusters."
+    },
+    "recommendations": {
+      "schema": { "$ref": "#/entities/ProjectRecommendation" },
+      "description": "Stores AI project recommendations."
+    }
+  }
+}
