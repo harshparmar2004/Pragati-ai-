@@ -85,8 +85,12 @@ async function startServer() {
       } else {
         res.status(500).json({ error: "Failed to generate AI response" });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("AI Error:", error);
+      if (error?.status === 403 || error?.message?.includes("suspended")) {
+        res.status(403).json({ error: "Your Gemini API Key has been suspended. Please check your Google AI Studio account and update your API key." });
+        return;
+      }
       res.status(500).json({ error: "Internal Server Error" });
     }
   });
@@ -130,8 +134,12 @@ async function startServer() {
       } else {
         res.status(500).json({ error: "Failed to generate AI response" });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("AI Error:", error);
+      if (error?.status === 403 || error?.message?.includes("suspended")) {
+        res.status(403).json({ error: "Your Gemini API Key has been suspended. Please check your Google AI Studio account and update your API key." });
+        return;
+      }
       res.status(500).json({ error: "Internal Server Error" });
     }
   });

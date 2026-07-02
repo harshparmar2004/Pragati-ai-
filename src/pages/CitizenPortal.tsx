@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Mic, MapPin, Loader2, Send, Wand2 } from "lucide-react";
+import { Mic, MapPin, Loader2, Send, Wand2, AlertCircle } from "lucide-react";
 import { CitizenSubmission } from "@/src/types";
 import { db } from "@/src/db/firebase";
 import { collection, addDoc } from "firebase/firestore";
@@ -14,19 +14,26 @@ export default function CitizenPortal() {
   const [location, setLocation] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CitizenSubmission | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text) return;
     
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/analyze-submission", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, location }),
       });
+      
       const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to analyze submission");
+      }
       
       const newSubmission: CitizenSubmission = {
         ...data,
@@ -40,8 +47,9 @@ export default function CitizenPortal() {
       
       await addDoc(collection(db, "submissions"), newSubmission);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error submitting:", error);
+      setErrorMsg(error.message || "An unexpected error occurred");
     } finally {
       setLoading(false);
     }
@@ -99,6 +107,13 @@ export default function CitizenPortal() {
                   <MapPin className="h-4 w-4 absolute right-3 top-3 text-slate-400" />
                 </div>
               </div>
+
+              {errorMsg && (
+                <div className="bg-red-50 text-red-600 p-3 rounded-xl text-sm font-medium flex gap-2 items-start border border-red-100">
+                  <AlertCircle className="w-5 h-5 shrink-0" />
+                  <p>{errorMsg}</p>
+                </div>
+              )}
 
               <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm h-11" disabled={loading || !text}>
                 {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
